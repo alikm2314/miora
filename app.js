@@ -174,7 +174,6 @@ function premium(){
     <p>فقط یک میو، اون هم از خودِ کت‌بوی!</p>
     <strong>${fa(100000000)} <span>تومان</span></strong>
     <button class="pill" data-a="buy">${icon('crown')} خرید اشتراک</button>
-    <small>فقط برای شوخی، هیچ پولی پرداخت نمی‌کنی.</small>
   </article>`
 }
 function navigation(page){
