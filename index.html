@@ -3,27 +3,32 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#081224">
+  <meta name="theme-color" content="#060e34">
   <title>میورا | Miora</title>
   <link rel="icon" href="logo.svg">
   <link rel="preload" href="font.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="midnight.webp" as="image" fetchpriority="high">
-  <link rel="stylesheet" href="style.css?v=night2">
+  <link rel="preload" href="tide.webp" as="image" fetchpriority="high">
+  <link rel="stylesheet" href="style.css?v=glass1">
 </head>
 <body>
+  <div class="tide" aria-hidden="true"></div>
+  <svg width="0" height="0" class="optics" aria-hidden="true"><defs id="lenses"></defs></svg>
   <a class="skip" href="#content">رفتن به محتوا</a>
   <header>
-    <button data-a="menu" aria-label="منو" aria-haspopup="dialog"><i data-lucide="menu"></i></button>
+    <div class="tools">
+      <button class="glass" data-a="menu" aria-label="منو" aria-haspopup="dialog"><i data-lucide="menu"></i></button>
+      <a class="exclusive glass" href="#gold" aria-label="میوی کت‌بوی، فقط با اشتراک ویژه" dir="rtl"><i data-lucide="crown"></i>میوی کت‌بوی</a>
+    </div>
     <a class="brand" href="#" dir="ltr" translate="no"><img src="logo.svg" width="54" height="28" alt="">Miora</a>
-    <a class="quick" href="#search" aria-label="جستجو"><i data-lucide="search"></i></a>
-    <nav aria-label="پیمایش اصلی" dir="rtl"></nav>
+    <nav class="glass" aria-label="پیمایش اصلی" dir="rtl"></nav>
   </header>
   <main id="content" tabindex="-1"></main>
-  <footer aria-label="پخش‌کننده"><div id="mini"></div></footer>
+  <footer class="glass" aria-label="پخش‌کننده"><div id="mini"></div></footer>
   <dialog></dialog>
   <audio></audio>
   <output role="status" aria-live="polite"></output>
   <script src="icons.js"></script>
-  <script src="app.js?v=night2"></script>
+  <script src="glass.js?v=glass1"></script>
+  <script src="app.js?v=glass1"></script>
 </body>
 </html>

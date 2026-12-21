@@ -16,28 +16,102 @@ const digits="۰۱۲۳۴۵۶۷۸۹"
 function clock(seconds){
   return digits[Math.floor(seconds/60)]+':'+String(seconds%60).padStart(2,'0').replace(/\d/g,d=>digits[d])
 }
-function home(){
-  return `<section class="hero" aria-label="میوی منتخب">
-    <img src="midnight.webp" alt="" width="2172" height="724" fetchpriority="high">
-    <div class="song">
-      <h1>${titles[0]}</h1>
-      <p>موچی، اجرای زنده کنار یخچال</p>
-      <div class="actions"><button class="pill" data-a="hero"></button>${like(0)}</div>
-    </div>
-  </section>
-  <a class="exclusive" href="#gold">
-    ${art(9)}
-    <div><b>${icon('lock-keyhole')}میوی کت‌بوی</b><span>برای شنیدن این میو اشتراک ویژه می‌خوای.</span></div>
-    <strong><span>دیدن اشتراک</span>${icon('chevron-left')}</strong>
-  </a>
-  <h2>میوهای محبوب <button data-a="random">${icon('shuffle')} پخش تصادفی</button></h2>
-  <section class="cards" aria-label="میوهای محبوب">
-    ${[1,2,3,4,5].map(i=>`<button data-a="track:${i}">
-      <span class="cover">${art(i)}<span class="cover-play">${icon('play')}</span></span>
-      ${info(i)}</button>`).join('')}
-  </section>
-  <h2>همهٔ میوها</h2>${rows(all)}`
+let shelf='all'
+const popular=[1,2,3,4,5]
+function shelfTracks(){
+  if(shelf==='recent')return state.recent
+  return shelf==='popular'?popular:all
 }
+function home(){
+  return `<div class="studio">
+    <section class="stage glass" aria-label="پخش‌کنندهٔ میورا"></section>
+    <section class="crate glass" id="collection" aria-label="فهرست میوها">
+      <div class="collection-title">
+        <h2>میوها</h2>
+        <div class="filters" role="group" aria-label="فیلتر میوها">
+          ${[['all','همه'],['popular','محبوب‌ها'],['recent','تازه شنیدی']].map(([key,label])=>
+            `<button data-a="filter:${key}" aria-pressed="${key===shelf}">${label}</button>`).join('')}
+        </div>
+        ${btn('random','shuffle','پخش تصادفی از فهرست','disc')}
+      </div>
+      <div class="songs"></div>
+    </section>
+  </div>`
+}
+function fillShelf(){
+  if(!$('.songs'))return
+  const ids=shelfTracks()
+  $('.songs').innerHTML=ids.length?rows(ids):'<p class="empty">یه میو پخش کن تا اینجا پیداش کنی.</p>'
+  $('.collection-title [data-a="random"]').disabled=!ids.length
+  document.querySelectorAll('[data-a^="filter:"]').forEach(el=>el.setAttribute('aria-pressed',el.dataset.a==='filter:'+shelf))
+  $('.filters').style.setProperty('--index',['all','popular','recent'].indexOf(shelf))
+}
+const neighbor=step=>all[(current+step+all.length)%all.length]
+function sleeve(i,cls){
+  const action=cls==='front'?'full':'browse:'+i
+  const label=cls==='front'?'نمایش جزئیات '+titles[i]:'پخش '+titles[i]
+  return `<button class="sleeve ${cls}" data-a="${action}" aria-label="${label}">${art(i)}</button>`
+}
+function stage(){
+  const panel=$('.stage')
+  if(!panel)return
+  const changed=panel.dataset.song!==String(current)
+  if(changed){
+    panel.dataset.song=current
+    panel.innerHTML=`<div class="records" dir="ltr" aria-label="ورق زدن کاورها">
+        ${sleeve(neighbor(-1),'left')}${sleeve(current,'front')}${sleeve(neighbor(1),'right')}
+      </div>
+      <div class="caption">
+        ${like(current)}
+        <div aria-live="polite"><h1>${titles[current]}</h1><p>${cats[current]}</p></div>
+        ${btn('add:'+current,'circle-plus','افزودن به پلی‌لیست')}
+      </div>
+      ${progress()}
+      <div class="transport"></div>
+      <div class="extras">
+        <button data-a="lyrics">${icon('quote')}متن میو</button>
+        <button data-a="share">${icon('share-2')}اشتراک‌گذاری</button>
+      </div>`
+    bindSwipe($('.records'))
+  }
+  panel.querySelector('.transport').innerHTML=mode('repeat')+controls()+mode('shuffle')
+}
+function bindSwipe(deck){
+  let start=null
+  deck.onpointerdown=e=>{
+    if(!e.isPrimary||e.button!==0)return
+    start=e.clientX
+  }
+  deck.onpointermove=e=>{
+    if(start===null||!e.isPrimary)return
+    const dx=e.clientX-start
+    if(Math.abs(dx)>8){
+      deck.classList.add('dragging')
+      deck.setPointerCapture(e.pointerId)
+      deck.style.setProperty('--shift',Math.max(-88,Math.min(88,dx))+'px')
+    }
+  }
+  deck.onpointercancel=()=>{start=null;deck.classList.remove('dragging')}
+  deck.onpointerup=e=>{
+    if(start===null||!e.isPrimary)return
+    const dx=e.clientX-start
+    deck.onpointercancel()
+    if(Math.abs(dx)>44){queue=all;play(neighbor(dx>0?-1:1))}
+  }
+}
+const phone=matchMedia('(max-width: 820px)')
+function updateDock(){
+  const show=!$('.stage')||(phone.matches&&$('.transport').getBoundingClientRect().bottom<34)
+  $('footer').classList.toggle('visible',show)
+  document.body.classList.toggle('mini-open',show)
+}
+let frame
+function scheduleDock(){
+  if(!frame)frame=requestAnimationFrame(()=>{updateDock();frame=null})
+}
+addEventListener('resize',scheduleDock)
+addEventListener('scroll',scheduleDock,{passive:true})
+
 function premium(){
   return `<article class="premium">
     <a class="back" href="#">${icon('arrow-right')} برگشت به خانه</a>
@@ -50,22 +124,31 @@ function premium(){
   </article>`
 }
 function navigation(page){
-  $('nav').innerHTML=[['','house','خانه'],['search','search','جستجو'],['library','library','کتابخانه']].map(([a,n,l])=>
-    `<a href="#${a}" data-a="${a||'home'}" ${page===a?'aria-current="page"':''}>${icon(n)}${l}</a>`
-  ).join('')+'<button data-a="create" aria-haspopup="dialog">'+icon('plus')+'ساختن</button>'
+  const nav=$('nav')
+  const pages=[['','house','خانه'],['search','search','جستجو'],['library','library','کتابخانه']]
+  if (!nav.children.length){
+    nav.innerHTML=pages.map(([key,n,l])=>'<a href="#'+key+'" data-a="'+(key||'home')+'">'+icon(n)+l+'</a>').join('')+
+      '<button data-a="create" aria-haspopup="dialog">'+icon('plus')+'ساختن</button>'
+  }
+  const index=pages.findIndex(([key])=>key===page)
+  nav.style.setProperty('--index',Math.max(index,0))
+  nav.classList.toggle('away',index<0)
+  nav.querySelectorAll('a').forEach((a,i)=>{
+    if(i===index)a.setAttribute('aria-current','page')
+    else a.removeAttribute('aria-current')
+  })
 }
-
 let state=JSON.parse(localStorage.miora||'{"likes":[],"lists":[],"recent":[]}'),current=0,queue=titles.map((_,i)=>i),repeat=false,shuffle=false,editing=-1,pending=null,timer
 function save(){localStorage.miora=JSON.stringify(state)}
 function toast(s){$('output').textContent=s;clearTimeout(timer);timer=setTimeout(()=>$('output').textContent='',2800)}
 function info(i){return '<span class="info"><b>'+titles[i]+'</b><small>'+cats[i]+'</small></span>'}
 function like(i){return btn('like:'+i,'heart','پسندیدن '+titles[i],state.likes.includes(i)?'liked':'')}
-function rows(ids){return ids.map(i=>`<div class="row" data-id="${i}"><button class="track" data-a="track:${i}">${art(i)}${info(i)}</button><small>${clock(dur[i])}</small>${like(i)}${btn('add:'+i,'circle-plus','افزودن به پلی‌لیست')}${editing<0?'':btn('remove:'+i,'minus','حذف از فهرست')}</div>`).join('')||'<p>هنوز میویی اینجا نیست.</p>'}
+function rows(ids){return ids.map(i=>`<div class="row" data-id="${i}"><button class="track" data-a="track:${i}"><span class="thumb">${art(i)}<span class="eq" aria-hidden="true"><i></i><i></i><i></i></span></span>${info(i)}</button><small>${clock(dur[i])}</small>${like(i)}${btn('add:'+i,'circle-plus','افزودن به پلی‌لیست')}${editing<0?'':btn('remove:'+i,'minus','حذف از فهرست')}</div>`).join('')||'<p>هنوز میویی اینجا نیست.</p>'}
 const all=titles.map((_,i)=>i)
 function render(){
 let page=location.hash.slice(1),html='',lib=page==='library'||page.startsWith('list-')
 editing=-1
-navigation(lib?'library':page)
+navigation(lib?'library':page.startsWith('song-')?'':page)
 if(page==='search')html='<h1>جستجو</h1><input type="search" name="query" autocomplete="off" placeholder="اسم میو یا گربه…" aria-label="جستجو"><section>'+rows(all)+'</section>'
 else if(page==='library')html='<h1>کتابخانه</h1><button class="pill" data-a="create">'+icon('plus')+' ساخت پلی‌لیست</button>'+state.lists.map((l,i)=>'<button class="option" data-a="list-'+i+'">'+icon('list-music')+esc(l.name)+' · '+fa(l.ids.length)+' میو</button>').join('')+'<h2>دوست‌داشتنی‌ها</h2>'+rows(state.likes)
 else if(page.startsWith('list-')&&state.lists[+page.slice(5)]){
@@ -73,7 +156,11 @@ editing=+page.slice(5);let l=state.lists[editing]
 html='<h1>'+esc(l.name)+'</h1><button class="pill" data-a="pick">افزودن میو</button> <button class="pill" data-a="send">اشتراک فهرست</button>'+rows(l.ids)
 }else if(page==='recent')html='<h1>تازه شنیدی</h1>'+rows(state.recent)
 else html=page==='gold'?premium():home()
-main.innerHTML=html;syncPlayback();if(page==='search')$('input').focus()
+main.innerHTML=html
+main.className=$('.studio')?'':page==='gold'?'offer':'page glass'
+if($('.studio')){fillShelf();stage()}
+syncPlayback();tick();updateDock();glass.sync()
+if(page==='search')$('input').focus({preventScroll:true})
 }
 function esc(t){let e=document.createElement('div');e.textContent=t;return e.innerHTML}
 
@@ -101,24 +188,20 @@ function mode(key){
  return btn(key,isRepeat?'repeat-1':'shuffle',isRepeat?'تکرار':'تصادفی',(isRepeat?repeat:shuffle)?'active':'')
 }
 function syncPlayback(){
- const hero=$('[data-a="hero"]')
- if(hero){
-   const playing=current===0&&!audio.paused
-   hero.innerHTML=icon(playing?'pause':'play')+(playing?'مکث':'پخش میو')
- }
  document.querySelectorAll('[data-a^="track:"]').forEach(el=>{
-   const selected=el.dataset.a==='track:'+current&&!audio.paused
-   el.classList.toggle('playing',selected)
-   const indicator=el.querySelector('.cover-play')
-   if(indicator)indicator.innerHTML=icon(selected?'pause':'play')
+   const selected=el.dataset.a==='track:'+current
+   el.parentElement.classList.toggle('selected',selected)
+   el.classList.toggle('playing',selected&&!audio.paused)
+   el.setAttribute('aria-pressed',selected&&!audio.paused)
  })
  document.querySelectorAll('[data-a^="like:"], [data-a="repeat"], [data-a="shuffle"]').forEach(el=>
    el.setAttribute('aria-pressed',el.matches('.active,.liked')))
  draw()
 }
 function player(){
- const focused=document.activeElement, key=focused.dataset.a, parent=focused.closest('#mini,#large')
+ const focused=document.activeElement, key=focused.dataset.a, parent=focused.closest('#mini,#large,.stage')
  const lyricsOpen=$('#large details')?.open
+ stage()
  $('#mini').innerHTML=`<div class="now">
     <button class="track" data-a="full" aria-label="پخش‌کنندهٔ کامل، ${titles[current]} از ${cats[current]}">${art(current)}${info(current)}</button>
     ${like(current)}</div>${controls()}${progress()}
@@ -133,7 +216,7 @@ function player(){
 }
 function tick(){
  const t=audio.currentTime/audio.duration||0
- document.querySelectorAll('#mini .progress,dialog[open] .progress').forEach(el=>{
+ document.querySelectorAll('.stage .progress,#mini .progress,dialog[open] .progress').forEach(el=>{
    const input=el.querySelector('input')
    const time=clock(Math.floor(audio.currentTime))
    el.querySelector('.elapsed').textContent=time
@@ -150,9 +233,15 @@ function togglePlay(){
 
 function play(i){
 current=i;audio.src=i+'.wav';audio.play().catch(e=>{if(e.name!=='AbortError')toast('پخش نشد، دوباره امتحان کن')})
-state.recent=[i,...state.recent.filter(x=>x!==i)];save();player()
+state.recent=[i,...state.recent.filter(x=>x!==i)];save();if(shelf==='recent')fillShelf();player()
+const selected=$('.songs .selected')
+if(selected&&!phone.matches){
+ const list=$('.songs')
+ const y=selected.getBoundingClientRect().top-list.getBoundingClientRect().top
+ if(y<0||y+selected.offsetHeight>list.clientHeight)list.scrollTop+=y-(list.clientHeight-selected.offsetHeight)/2
 }
-function step(n){let k=queue.indexOf(current);play(queue[(k+(shuffle&&queue.length>1?1+Math.floor(Math.random()*(queue.length-1)):n)+queue.length)%queue.length])}
+}
+function step(n){if(!queue.length||!queue.includes(current))queue=all;let k=queue.indexOf(current);play(queue[(k+(shuffle&&queue.length>1?1+Math.floor(Math.random()*(queue.length-1)):n)+queue.length)%queue.length])}
 audio.onplay=audio.onpause=player;audio.ontimeupdate=tick;audio.onloadedmetadata=tick;audio.onended=()=>step(1)
 function sheet(content){dlg.setAttribute('aria-label',content.match(/<h2>([^<]+)/)?.[1]||'پخش‌کننده');dlg.innerHTML='<div class="bar"></div>'+btn('close','x','بستن','close')+content;dlg.showModal();draw()}
 dlg.addEventListener('close',()=>{if(!dlg.open)dlg.replaceChildren()})
@@ -173,9 +262,22 @@ case 'close':dlg.close();break
 case 'menu':sheet('<h2>میورا</h2>'+option('gold','crown','خرید اشتراک ویژه')+option('recent','history','تازه شنیدی')+option('about','info','دربارهٔ میورا'));break
 case 'about':sheet(`<h2>دربارهٔ میورا</h2><p>۹ قطعه از میوهای واقعی، با اسم‌ها، تصویرها و شعرهای خیالی. هر قطعه از پنج صدای تنظیم‌شده از نظر بلندی ساخته شده. استفاده غیرتجاری است.</p><p dir="ltr"><a href="https://doi.org/10.5281/zenodo.4008297">CatMeows v1.0.2</a> · L. A. Ludovico, S. Ntalampiras, G. Presti, S. Cannas, M. Battini, S. Mattiello (2020) · <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a> · <a href="tracks.txt">Tracks</a> · <a href="OFL.txt">Vazirmatn</a> · <a href="icons-license.txt">Lucide</a></p>`);break
 case 'buy':sheet('<div class="refusal">'+art(9)+'<h2>کت‌بوی گفت نه!</h2><p>متأسفانه فعلاً کت‌بوی مورد نظر راضی نیست که فایلش پخش بشه.</p><button class="pill" data-a="home">برگشت به خانه</button></div>');break
-case 'hero':queue=all;shuffle=false;if(current===0)togglePlay();else play(0);break
-case 'random':queue=all;shuffle=true;step(1);break
-case 'track':if(i===current&&!audio.paused){audio.pause();break}queue=Array.from(document.querySelectorAll('[data-id]'),r=>+r.dataset.id);if(!queue.includes(i))queue=all;play(i);break
+case 'filter':
+  shelf=x;fillShelf();$('.songs').scrollTop=0;syncPlayback();break
+case 'lyrics':
+  sheet('<h2>متن میو</h2><p class="verse">'+lyrics[current]+'</p>');break
+case 'browse':
+  queue=all;play(i);break
+case 'random':
+  queue=shelfTracks().slice();shuffle=true
+  if(queue.length)play(queue[Math.floor(Math.random()*queue.length)])
+  break
+case 'track':
+  queue=Array.from(document.querySelectorAll('[data-id]'),r=>+r.dataset.id)
+  if(!queue.includes(i))queue=all
+  if(i===current)togglePlay()
+  else play(i)
+  break
 case 'play':togglePlay();break
 case 'full':sheet('<div id="large"></div>');player();break
 case 'prev':step(-1);break
@@ -196,7 +298,7 @@ default:go(a)
 }}
 document.onsubmit=e=>{e.preventDefault();let name=$('form input').value.trim();if(!name){$('form input').focus();return;}state.lists.push({name,ids:pending===null?[]:[pending]});save();go('list-'+(state.lists.length-1))}
 document.oninput=e=>{let t=e.target;if(t.type==='range'){const position=t.value/1000;if(!audio.src)audio.src=current+'.wav';audio.currentTime=(audio.duration||dur[current])*position;tick()}
-if(t.type==='search'){ $('section').innerHTML=rows(all.filter(i=>(titles[i]+cats[i]).replace(/[ِ‌]/g,'').includes(t.value.trim().replace(/[ِ‌]/g,''))));draw()}}
+if(t.type==='search'){ $('section').innerHTML=rows(all.filter(i=>(titles[i]+cats[i]).replace(/[ِ‌]/g,'').includes(t.value.trim().replace(/[ِ‌]/g,''))));syncPlayback()}}
 document.querySelector('.skip').onclick=e=>{e.preventDefault();main.focus()}
 function route(){dlg.close();scrollTo(0,0);let hash=location.hash.slice(1)
 if(hash.startsWith('mix-')){
@@ -207,5 +309,5 @@ if(index<0){index=state.lists.push({name,ids:[...new Set(ids)]})-1;save()}
 history.replaceState(null,'','#list-'+index)
 }}catch{}}
 render()
-if(/^song-[0-8]$/.test(hash)){audio.pause();current=+hash.slice(-1);queue=all;audio.src=current+'.wav';sheet('<div id="large"></div>');player()}}
+if(/^song-[0-8]$/.test(hash)){audio.pause();current=+hash.slice(-1);queue=all;audio.src=current+'.wav';player()}}
 window.onhashchange=route;route();player()
