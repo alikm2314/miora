@@ -1,0 +1,130 @@
+/* The menu stays available in either theme. */
+.switch-track{
+  width:44px;height:26px;margin-inline-start:auto;border-radius:20px;
+  background:#64748b;padding:4px;transition:background .2s
+}
+.switch-track::before{
+  content:"";display:block;width:18px;height:18px;border-radius:50%;
+  background:white;transition:transform .2s
+}
+[aria-checked=true] .switch-track{background:var(--lime)}
+[aria-checked=true] .switch-track::before{transform:translateX(-18px);background:var(--night)}
+.winter-scene{display:none}
+
+:root.christmas{
+  --night:#061c22;--deck:#102e34;--text:#fff9ec;--soft:#bad0ce;
+  --lime:#ffda8b;--gold:#ffdf9c;--pine:#0d3638;--header-height:94px;
+  scrollbar-color:#446c6c var(--night)
+}
+.christmas body{--edge:#bfdbce29}
+.christmas nav :is(a,button),.christmas .transport>button:not(.active),.christmas .extras button:not(.liked){
+  color:#d5e6e2
+}
+.christmas nav a[aria-current],.christmas .caption p{color:var(--lime)}
+.christmas nav a[aria-current]{font-weight:800}
+.christmas :is(p,input::placeholder){color:#d3e2df}
+.christmas .brand img{filter:hue-rotate(-32deg) saturate(1.25) brightness(1.08)}
+.christmas .brand{text-shadow:0 2px 6px #001316}
+.christmas .menu svg{filter:drop-shadow(0 1px 3px #001316)}
+.christmas .caption h1{letter-spacing:normal}
+.christmas .wave{color:#92afae}
+.christmas .filters [aria-pressed=true]{color:var(--gold);background:#ffcb6621}
+.christmas :is(.stage,#large) .play{
+  color:#35200d;background:linear-gradient(145deg,#ffeec1,#ffce72);
+  box-shadow:inset 0 1px 2px #fff9,0 6px 16px #01131480
+}
+.christmas .center .play{background:var(--lime);color:var(--night)}
+.christmas .liked{color:#ff977c}
+.christmas .ambient:before{
+  background:radial-gradient(ellipse at 38% 0%,var(--ink),transparent 65%);
+  opacity:.22
+}
+.christmas .ambient:after{background:none}
+.christmas body:not(:has(.studio)) .ambient:after{
+  background:url(christmas-night.webp) center top/100% auto no-repeat;
+  mask-image:linear-gradient(#0005,transparent min(28vw,360px))
+}
+.christmas header{height:var(--header-height)}
+.christmas .stage{position:relative;isolation:isolate}
+
+/* Keep the ornaments at the outer edges of the screen and the center quiet. */
+.christmas .winter-scene{
+  display:block;position:absolute;top:calc(-1 * var(--header-height));bottom:-2px;
+  left:50%;width:100vw;transform:translateX(-50%);z-index:-1;
+  pointer-events:none;overflow:hidden;
+  mask-image:linear-gradient(#0006,#0005 8%,#000 19% 89%,transparent)
+}
+.winter-scene::before,.winter-scene::after{
+  content:"";position:absolute;inset-block:0;width:50%;
+  background:url(christmas-night.webp) left center/200% 100% no-repeat
+}
+.winter-scene::before{left:0}
+.winter-scene::after{right:0;background-position:right center}
+.winter-scene i{display:none}
+@media(prefers-reduced-motion:no-preference){
+  .spinning .winter-scene i{
+    display:block;position:absolute;z-index:1;width:3px;height:3px;
+    background:white;border-radius:50%;animation:flurry 6.5s linear infinite
+  }
+  .winter-scene i:nth-child(3n){width:2px;height:2px;animation-duration:8s}
+  @keyframes flurry{
+    from{transform:translate(-8px,-30px);opacity:0}
+    28%,70%{opacity:.55}
+    to{transform:translate(20px,125px);opacity:0}
+  }
+}
+
+/* A red pressing, with the original sleeve and spindle geometry. */
+.christmas .vinyl{
+  background:
+    repeating-radial-gradient(circle,#32030744 0 1px,#ffbc7c30 1.15px 1.8px,#49000059 2px 2.8px),
+    conic-gradient(from 17deg,#4c0610,#8c0c14 8%,#ec7860 13%,#9f131b 16%,#65070f 22%,#99121d 28%,#ed9080 34%,#9c171c 38%,#58050c 48%,#ac2619 59%,#500714 76%,#cb4c37 92%,#4c0610);
+  box-shadow:inset 0 0 0 1px #ffbd879c,inset 0 0 0 5px #69070e,0 18px 34px #0007
+}
+.christmas .label{box-shadow:0 0 0 7px #521116,0 0 0 9px #facb776b}
+.christmas body:not(.fallback-mochi) .mochi{
+  background-image:url(christmas-mochi.webp);background-size:cover;background-position:center
+}
+.christmas body:not(.fallback-portraits) .portraits{background-image:url(christmas-portraits.webp)}
+.christmas body:not(.fallback-portraits-2) .portraits-2{background-image:url(christmas-portraits-2.webp)}
+
+.christmas footer,.christmas dialog{background:#0b262cfa;--deck:var(--pine)}
+.christmas dialog::backdrop{background:#001113ad}
+.christmas dialog:has(#large){
+  background:radial-gradient(ellipse at 90% 0%,color-mix(in srgb,var(--ink) 35%,var(--pine)),var(--night) 80%)
+}
+.christmas .bar{background:#769591}
+.christmas .premium{background:radial-gradient(ellipse at top,#6f342888,var(--deck) 78%)}
+@media(hover:hover){
+  .christmas :is(.stage,#large) .play:hover{background:#ffebbe}
+  .christmas .pill:hover{background:#ffe5af}
+  .christmas nav :is(a,button):hover,.christmas .transport>button:not(.active):hover,
+  .christmas .extras button:not(.liked):hover{color:var(--lime)}
+}
+@media(min-width:821px) and (max-width:1440px){
+  .winter-scene{--crop:min(36px, (1440px - 100vw) * .17)}
+  .winter-scene::before,.winter-scene::after{width:calc(50% + var(--crop))}
+  .winter-scene::before{left:calc(-1 * var(--crop))}
+  .winter-scene::after{
+    right:calc(-1 * var(--crop));
+    background-image:radial-gradient(ellipse 42% 28% at 70% 76%,#03191feb,transparent),url(christmas-night.webp);
+    background-size:100% 100%,200% 100%
+  }
+}
+@media(min-width:821px) and (max-width:1320px){
+  .christmas .stage{padding-inline:4%}
+}
+@media(max-width:820px){
+  :root.christmas{--header-height:74px}
+  .christmas nav{background:#071d23ed}
+  .christmas .center .play{background:none;color:var(--lime)}
+  .winter-scene::before,.winter-scene::after{
+    background-size:auto 100%;
+    mask-image:linear-gradient(to right,#000,transparent 90%)
+  }
+  .winter-scene::after{mask-image:linear-gradient(to left,#000,transparent 90%)}
+  .christmas .winter-scene{mask-image:linear-gradient(#0004,#000 18% 52%,#0005 76%,transparent)}
+}
+@media(max-width:820px) and (max-height:700px){
+  :root.christmas{--header-height:58px}
+}

@@ -1,16 +1,93 @@
 const $=s=>document.querySelector(s), main=$('main'), audio=$('audio'), dlg=$('dialog')
-const titles=['شامِ نیمه‌شب','شونه نزن!','کجایی آدمیزاد؟','یه لقمه دیگه','نازمو بکش','کنسرتِ تنهایی','قوطی رو باز کن','پشمام کو؟','پشتِ در']
-const cats=['موچی','فندق','دودی','دارچین','پشمک','نوری','زیتون','تافی','ابری']
-const lyrics=['میووو… ساعت سه شد، ظرفم هنوز خالیه!','میو میو! با همین موهای ژولیده خوشگلم.','میاااو… دو دقیقه‌ست رفتی، دو سال شد!','میو؟ سهم اون یکی رو هم می‌خورم.','میو میو، فقط زیر چونه‌م لطفاً.','می‌آآآو… این قسمت رو با من بخون!','تق! صدای قوطی بود یا خواب دیدم؟','میووو… با این همه پشم یه گربه دیگه بساز.','میو؟ درو باز کن. حالا ببند. حالا باز کن.']
-// Peak-normalized loudness envelope in 80 time bins for each local WAV file.
-const levels=[[1,2,2,5,12,11,9,7,5,5,7,3,1,1,1,1,1,1,1,1,4,8,13,12,6,6,5,1,1,1,1,1,1,2,2,2,6,9,14,12,11,8,6,5,2,2,2,1,1,1,1,1,4,13,12,12,9,6,5,2,1,1,1,1,1,1,1,1,6,13,14,12,9,8,5,1,1,1,1,1],[3,3,11,11,11,8,6,10,7,5,5,6,6,5,7,3,2,1,2,3,14,14,12,12,11,9,11,7,8,9,11,3,2,1,1,1,7,8,6,8,3,4,6,6,6,5,3,1,1,1,1,1,4,4,4,14,4,1,1,3,10,11,1,1,1,1,1,1,4,12,10,9,6,10,11,8,3,1,1,1],[1,1,1,10,13,9,6,8,7,9,6,9,6,1,1,1,1,1,1,1,5,12,13,11,9,7,5,3,1,1,1,1,1,1,1,1,9,13,12,11,10,8,5,3,1,1,1,1,1,1,1,5,12,14,11,12,12,11,7,5,1,1,1,1,1,1,1,9,7,9,7,8,6,6,6,5,1,1,1,1],[1,1,1,3,8,12,13,13,12,8,5,1,1,1,1,1,1,1,1,1,7,10,11,10,9,7,5,1,1,1,1,1,1,2,2,5,10,10,10,14,14,10,5,2,2,2,1,1,1,4,3,2,6,5,4,5,8,7,9,4,2,5,2,1,1,2,2,2,8,12,14,12,10,9,6,2,2,2,1,1],[1,1,3,5,13,13,11,9,8,9,11,10,5,2,1,1,1,1,1,1,3,5,5,7,8,11,13,14,13,8,1,1,1,1,1,1,6,14,7,6,5,4,3,5,7,7,1,1,1,2,3,3,3,5,8,6,9,5,7,8,4,4,3,3,1,1,1,1,7,9,8,9,10,14,13,8,1,1,1,1],[1,1,1,6,13,12,7,13,10,8,6,4,1,1,1,1,1,1,1,6,12,13,14,13,11,10,9,7,3,1,1,1,1,1,1,1,5,12,14,11,9,7,4,2,1,1,1,1,1,1,1,1,6,12,12,7,5,4,3,1,1,1,1,1,1,1,1,2,9,12,9,14,13,10,10,7,1,1,1,1],[1,1,1,1,8,13,14,14,10,8,6,2,1,1,1,1,1,1,1,1,4,9,13,10,8,5,2,1,1,1,1,1,1,1,1,1,4,9,12,11,6,5,2,1,1,1,1,1,2,2,2,2,6,12,13,13,11,8,3,2,2,2,2,1,1,1,1,1,4,5,8,9,7,8,4,1,1,1,1,1],[1,1,1,9,13,9,6,6,7,7,6,6,1,1,1,1,1,1,1,3,10,9,10,11,11,10,8,5,1,1,1,1,1,2,2,2,9,6,8,9,8,8,6,5,2,2,2,1,1,1,2,4,13,14,11,9,6,7,5,3,1,1,1,1,1,1,1,3,11,12,13,14,11,9,6,3,1,1,1,1],[1,1,1,7,10,13,8,5,3,3,6,3,1,1,1,1,1,1,1,2,5,10,8,6,6,5,4,1,1,1,1,1,1,1,1,2,8,11,7,6,5,4,3,2,1,1,1,1,1,1,1,1,5,8,8,12,11,6,3,1,1,1,1,1,1,1,1,3,8,11,12,14,8,5,5,2,1,1,1,1]]
-const fa=n=>n.toLocaleString('fa-IR'),dur=[12,19,15,12,15,14,11,13,13]
+// Each sheet has three columns. Inset the crop slightly to hide adjacent tiles.
+function portrait(tile,sheet='portraits'){
+  const x=0.65+49.35*(tile%3), row=Math.floor(tile/3)
+  const y=sheet==='portraits-2'?1.27+97.46*row:0.65+49.35*row
+  return `<span aria-hidden="true" class="art ${sheet}" style="background-position:${x}% ${y}%"></span>`
+}
+const catboyArt=portrait(8)
+// Append only. The array index identifies a WAV, shared link and saved playlist entry.
+// Each waveform contains 80 normalized amplitude readings from that WAV.
+const tracks=[
+  {title:'شامِ نیمه‌شب',cat:'موچی',ink:'#294e82',art:'<span class="art mochi" aria-hidden="true"></span>',
+   verse:'میووو… ساعت سه شد، ظرفم هنوز خالیه!',duration:12,
+   levels:[1,2,2,5,12,11,9,7,5,5,7,3,1,1,1,1,1,1,1,1,4,8,13,12,6,6,5,1,1,1,1,1,1,2,2,2,6,9,14,12,11,8,6,5,2,2,2,1,1,1,1,1,4,13,12,12,9,6,5,2,1,1,1,1,1,1,1,1,6,13,14,12,9,8,5,1,1,1,1,1]},
+  {title:'شونه نزن!',cat:'فندق',ink:'#7c462c',art:portrait(0),
+   verse:'میو میو! با همین موهای ژولیده خوشگلم.',duration:19,
+   levels:[3,3,11,11,11,8,6,10,7,5,5,6,6,5,7,3,2,1,2,3,14,14,12,12,11,9,11,7,8,9,11,3,2,1,1,1,7,8,6,8,3,4,6,6,6,5,3,1,1,1,1,1,4,4,4,14,4,1,1,3,10,11,1,1,1,1,1,1,4,12,10,9,6,10,11,8,3,1,1,1]},
+  {title:'کجایی آدمیزاد؟',cat:'دودی',ink:'#185868',art:portrait(1),
+   verse:'میاااو… دو دقیقه‌ست رفتی، دو سال شد!',duration:15,
+   levels:[1,1,1,10,13,9,6,8,7,9,6,9,6,1,1,1,1,1,1,1,5,12,13,11,9,7,5,3,1,1,1,1,1,1,1,1,9,13,12,11,10,8,5,3,1,1,1,1,1,1,1,5,12,14,11,12,12,11,7,5,1,1,1,1,1,1,1,9,7,9,7,8,6,6,6,5,1,1,1,1]},
+  {title:'یه لقمه دیگه',cat:'دارچین',ink:'#484777',art:portrait(2),
+   verse:'میو؟ سهم اون یکی رو هم می‌خورم.',duration:12,
+   levels:[1,1,1,3,8,12,13,13,12,8,5,1,1,1,1,1,1,1,1,1,7,10,11,10,9,7,5,1,1,1,1,1,1,2,2,5,10,10,10,14,14,10,5,2,2,2,1,1,1,4,3,2,6,5,4,5,8,7,9,4,2,5,2,1,1,2,2,2,8,12,14,12,10,9,6,2,2,2,1,1]},
+  {title:'نازمو بکش',cat:'پشمک',ink:'#3b5446',art:portrait(3),
+   verse:'میو میو، فقط زیر چونه‌م لطفاً.',duration:15,
+   levels:[1,1,3,5,13,13,11,9,8,9,11,10,5,2,1,1,1,1,1,1,3,5,5,7,8,11,13,14,13,8,1,1,1,1,1,1,6,14,7,6,5,4,3,5,7,7,1,1,1,2,3,3,3,5,8,6,9,5,7,8,4,4,3,3,1,1,1,1,7,9,8,9,10,14,13,8,1,1,1,1]},
+  {title:'کنسرتِ تنهایی',cat:'نوری',ink:'#3a415a',art:portrait(4),
+   verse:'می‌آآآو… این قسمت رو با من بخون!',duration:14,
+   levels:[1,1,1,6,13,12,7,13,10,8,6,4,1,1,1,1,1,1,1,6,12,13,14,13,11,10,9,7,3,1,1,1,1,1,1,1,5,12,14,11,9,7,4,2,1,1,1,1,1,1,1,1,6,12,12,7,5,4,3,1,1,1,1,1,1,1,1,2,9,12,9,14,13,10,10,7,1,1,1,1]},
+  {title:'قوطی رو باز کن',cat:'زیتون',ink:'#785627',art:portrait(5),
+   verse:'تق! صدای قوطی بود یا خواب دیدم؟',duration:11,
+   levels:[1,1,1,1,8,13,14,14,10,8,6,2,1,1,1,1,1,1,1,1,4,9,13,10,8,5,2,1,1,1,1,1,1,1,1,1,4,9,12,11,6,5,2,1,1,1,1,1,2,2,2,2,6,12,13,13,11,8,3,2,2,2,2,1,1,1,1,1,4,5,8,9,7,8,4,1,1,1,1,1]},
+  {title:'پشمام کو؟',cat:'تافی',ink:'#37636c',art:portrait(6),
+   verse:'میووو… با این همه پشم یه گربه دیگه بساز.',duration:13,
+   levels:[1,1,1,9,13,9,6,6,7,7,6,6,1,1,1,1,1,1,1,3,10,9,10,11,11,10,8,5,1,1,1,1,1,2,2,2,9,6,8,9,8,8,6,5,2,2,2,1,1,1,2,4,13,14,11,9,6,7,5,3,1,1,1,1,1,1,1,3,11,12,13,14,11,9,6,3,1,1,1,1]},
+  {title:'پشتِ در',cat:'ابری',ink:'#33446f',art:portrait(7),
+   verse:'میو؟ درو باز کن. حالا ببند. حالا باز کن.',duration:13,
+   levels:[1,1,1,7,10,13,8,5,3,3,6,3,1,1,1,1,1,1,1,2,5,10,8,6,6,5,4,1,1,1,1,1,1,1,1,2,8,11,7,6,5,4,3,2,1,1,1,1,1,1,1,1,5,8,8,12,11,6,3,1,1,1,1,1,1,1,1,3,8,11,12,14,8,5,5,2,1,1,1,1]},
+  {title:'بغلم کن',cat:'نخود',ink:'#335893',art:portrait(0,'portraits-2'),
+   verse:'میو! از این پایین فقط جوراباتو می‌بینم.',duration:11,
+   levels:[1,4,10,9,6,4,1,1,3,11,11,8,5,3,1,9,13,9,5,4,1,1,1,1,7,13,11,9,7,1,1,1,1,3,14,12,6,2,1,7,9,8,5,4,2,1,1,1,1,6,10,5,3,1,1,1,1,4,11,12,6,5,3,1,6,9,10,8,9,10,5,1,1,1,7,12,8,5,5,4]},
+  {title:'الو، میو؟',cat:'پاپیون',ink:'#8a4922',art:portrait(1,'portraits-2'),
+   verse:'الو؟ میو؟ هفت بار گفتم میو، چرا جواب نمی‌دی؟',duration:14,
+   levels:[1,1,4,11,14,9,3,1,1,1,1,1,1,6,10,12,6,1,1,1,1,1,1,1,5,9,12,7,2,1,1,1,1,1,2,8,12,10,6,3,1,1,1,1,1,1,4,9,12,7,4,2,1,1,1,1,1,2,7,10,12,10,3,1,1,1,1,1,1,7,12,8,3,1,1,1,1,1,1,1]},
+  {title:'جیک یا میو؟',cat:'فلفل',ink:'#256577',art:portrait(2,'portraits-2'),
+   verse:'جیک جیک… میو؟ گنجشکه فهمید گربه‌ام؟',duration:9,
+   levels:[4,5,7,13,12,9,4,1,1,1,3,3,12,14,7,13,7,5,3,1,3,4,5,5,12,11,12,4,2,2,2,3,6,6,6,3,2,2,3,10,8,7,3,3,3,2,3,4,5,8,5,5,3,3,3,3,12,8,4,3,3,6,8,6,3,3,2,3,10,11,6,6,3,6,4,4,5,6,4,3]},
+  {title:'جعبه مال منه!',cat:'موکا',ink:'#574478',art:portrait(3,'portraits-2'),
+   verse:'میو! هرچی توشه مال تو، خود جعبه مال من.',duration:4,
+   levels:[4,9,9,12,13,14,14,14,12,9,5,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,6,7,7,8,7,7,6,6,5,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,8,11,11,12,11,10,8,7,7,6,5,4,2,1,1,1,1,1]},
+  {title:'بریم حیاط؟',cat:'انبه',ink:'#486128',art:portrait(4,'portraits-2'),
+   verse:'میاااو… اون پروانهٔ زرده باز اومده!',duration:8,
+   levels:[1,2,5,10,10,8,6,5,6,5,5,4,4,3,3,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,4,6,9,9,10,10,12,11,14,8,5,3,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,6,9,11,9,11,8,7,6,4,2,1,1,1,1,1]},
+  {title:'پنج دقیقه دیگه',cat:'برفی',ink:'#293e79',art:portrait(5,'portraits-2'),
+   verse:'خُررر… پاتو تکون نده، تازه خوابم برده.',duration:7,
+   levels:[4,5,6,4,4,4,5,12,7,4,12,5,4,4,5,9,10,11,10,8,8,9,9,8,12,12,11,8,9,10,10,8,9,8,7,7,6,5,6,10,9,8,8,6,6,6,7,6,7,6,7,7,7,9,9,8,8,7,7,7,10,14,12,12,11,7,7,11,12,12,11,11,7,8,8,7,6,9,8,5]}
+]
+const all=tracks.map((_,i)=>i)
+const art=i=>tracks[i].art
+const fa=n=>n.toLocaleString('fa-IR')
 const icon=n=>'<i data-lucide="'+n+'"></i>', btn=(a,n,label,c='')=>'<button class="'+c+'" data-a="'+a+'" aria-label="'+label+'">'+icon(n)+'</button>'
 const draw=()=>lucide.createIcons({attrs:{'aria-hidden':'true','stroke-width':1.85}})
-function art(i) {
-  if (!i) return '<span class="art mochi" aria-hidden="true"></span>'
-  const x=(i-1)%3, y=Math.floor((i-1)/3)
-  return `<span aria-hidden="true" class="art" style="background-position:${0.65+49.35*x}% ${0.65+49.35*y}%"></span>`
+const root=document.documentElement
+function applyTheme(){
+ const festive=root.classList.contains('christmas')
+ $('meta[name="theme-color"]').content=getComputedStyle(root).getPropertyValue('--night').trim()
+ // Cover failures are scoped to one theme. Try the original art before the logo.
+ for(const [name,cls] of [['midnight','mochi'],['portraits','portraits'],['portraits-2','portraits-2']]){
+   const image=new Image()
+   const body=document.body
+   if(cls==='mochi')image.fetchPriority='high'
+   if(festive){
+     image.onerror=()=>{
+       body.classList.add('fallback-'+cls)
+       image.onerror=()=>body.classList.add('missing-'+cls)
+       image.src=name+'.webp'
+     }
+     image.src='christmas-'+cls+'.webp'
+   }else{
+     image.onerror=()=>body.classList.add('missing-'+cls)
+     image.src=name+'.webp'
+   }
+ }
+}
+function themeSwitch(){
+ const checked=root.classList.contains('christmas')
+ return `<button class="option" data-a="theme" role="switch" aria-checked="${checked}">
+  <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h20M12 2v20m8-6-4-4 4-4M4 8l4 4-4 4M16 4l-4 4-4-4m0 16 4-4 4 4"/></svg>
+  تم کریسمس<span class="switch-track" aria-hidden="true"></span>
+ </button>`
 }
 const digits="۰۱۲۳۴۵۶۷۸۹"
 function clock(seconds){
@@ -53,7 +130,6 @@ const updateDock=()=>{
  dock.hidden=!!expanded&&expanded.getBoundingClientRect().bottom>45
 }
 const reduced=matchMedia('(prefers-reduced-motion: reduce)')
-const inks=['#294e82','#7c462c','#185868','#484777','#3b5446','#3a415a','#785627','#37636c','#33446f']
 let scrollFilm,scrollFrame,scrollEnd=500
 function scored(){
  if(scrollFrame||!scrollFilm)return
@@ -82,13 +158,16 @@ function stage(){
  if(!panel)return
  if(panel.dataset.song!==String(current)){
    panel.dataset.song=current
-   panel.innerHTML=`<div class="records" dir="ltr">
+   panel.innerHTML=`<div class="winter-scene" aria-hidden="true">
+     ${Array.from({length:22},(_,n)=>`<i style="left:${(n*37+3)%100}%;top:${(n*23+1)%78}%;animation-delay:-${n*.81}s"></i>`).join('')}
+   </div>
+   <div class="records" dir="ltr">
      <div class="vinyl" aria-hidden="true"><div class="label">${art(current)}</div></div>
-     <button class="jacket" data-a="full" aria-label="باز کردن پخش‌کنندهٔ ${titles[current]}">${art(current)}</button>
+     <button class="jacket" data-a="full" aria-label="باز کردن پخش‌کنندهٔ ${tracks[current].title}">${art(current)}</button>
    </div>
    <div class="console">
-     <div class="caption" aria-live="polite"><h1 class="ts-title">${titles[current]}</h1>
-       <p>${cats[current]}</p></div>
+     <div class="caption" aria-live="polite"><h1 class="ts-title">${tracks[current].title}</h1>
+       <p>${tracks[current].cat}</p></div>
      ${progress()}
      <div class="transport"></div>
      <div class="extras">${like(current)}${btn('add:'+current,'circle-plus','افزودن به پلی‌لیست')}
@@ -106,7 +185,7 @@ function cards(ids){
    <span class="print">${art(i)}<span class="mark">${icon('play')}${icon('pause')}</span></span>
    ${info(i)}
   </button>
-  ${btn('more:'+i,'ellipsis','گزینه‌های '+titles[i])}
+  ${btn('more:'+i,'ellipsis','گزینه‌های '+tracks[i].title)}
  </article>`).join('')
 }
 function transition(change){
@@ -134,7 +213,7 @@ function blank(symbol,title,copy){
 }
 function normal(s){return s.replace(/[َُِ\s‌]/g,'').replace(/ي/g,'ی').replace(/ك/g,'ک')}
 function find(query){
- const found=all.filter(i=>normal(titles[i]+cats[i]).includes(normal(query)))
+ const found=all.filter(i=>normal(tracks[i].title+tracks[i].cat).includes(normal(query)))
  return found.length?rows(found):blank('search','میویی پیدا نشد.','اسم گربه یا میو رو کوتاه‌تر بنویس.')
 }
 function showQueue(){
@@ -169,7 +248,7 @@ function bindSwipe(deck){
 function premium(){
   return `<article class="premium">
     <a class="back" href="#">${icon('arrow-right')} برگشت به خانه</a>
-    ${art(9)}
+    ${catboyArt}
     <h1>میورای ویژه</h1>
     <p>فقط یک میو، اون هم از خودِ کت‌بوی!</p>
     <strong>${fa(100000000)} <span>تومان</span></strong>
@@ -192,13 +271,12 @@ function navigation(page){
   })
 }
 function restore(){try{const s=JSON.parse(localStorage.miora);if(s.likes&&s.lists&&s.recent)return s}catch{}return {likes:[],lists:[],recent:[]}}
-let state=restore(),current=0,queue=titles.map((_,i)=>i),repeat=false,shuffle=false,editing=-1,pending=null,timer
+let state=restore(),current=0,queue=all,repeat=false,shuffle=false,editing=-1,pending=null,timer
 function save(){try{localStorage.miora=JSON.stringify(state)}catch{toast('ذخیره در مرورگر ممکن نشد')}}
 function toast(s){const el=$('output');(dlg.open?dlg:document.body).append(el);el.textContent=s;clearTimeout(timer);timer=setTimeout(()=>el.textContent='',3000)}
-function info(i){return '<span class="info"><b>'+titles[i]+'</b><small>'+cats[i]+'</small></span>'}
-function like(i){return btn('like:'+i,'heart','پسندیدن '+titles[i],state.likes.includes(i)?'liked':'')}
-function rows(ids){return ids.map(i=>`<div class="row" data-id="${i}"><button class="track" data-a="track:${i}"><span class="thumb">${art(i)}<span class="eq" aria-hidden="true"><i></i><i></i><i></i></span></span>${info(i)}</button><small>${clock(dur[i])}</small>${like(i)}${btn('add:'+i,'circle-plus','افزودن به پلی‌لیست')}${editing<0?'':btn('remove:'+i,'minus','حذف از فهرست')}</div>`).join('')||'<p>هنوز میویی اینجا نیست.</p>'}
-const all=titles.map((_,i)=>i)
+function info(i){return '<span class="info"><b>'+tracks[i].title+'</b><small>'+tracks[i].cat+'</small></span>'}
+function like(i){return btn('like:'+i,'heart','پسندیدن '+tracks[i].title,state.likes.includes(i)?'liked':'')}
+function rows(ids){return ids.map(i=>`<div class="row" data-id="${i}"><button class="track" data-a="track:${i}"><span class="thumb">${art(i)}<span class="eq" aria-hidden="true"><i></i><i></i><i></i></span></span>${info(i)}</button><small>${clock(tracks[i].duration)}</small>${like(i)}${btn('add:'+i,'circle-plus','افزودن به پلی‌لیست')}${editing<0?'':btn('remove:'+i,'minus','حذف از فهرست')}</div>`).join('')||'<p>هنوز میویی اینجا نیست.</p>'}
 function render(){
 let page=location.hash.slice(1),html='',lib=page==='library'||page.startsWith('list-')
 editing=-1
@@ -224,7 +302,7 @@ function controls(){
     btn('next','skip-forward','بعدی')+'</div>'
 }
 function progress(){
-  const bars=levels[current].map((v,i)=>`M${i*4+2} ${16-v}v${v*2}`).join('')
+  const bars=tracks[current].levels.map((v,i)=>`M${i*4+2} ${16-v}v${v*2}`).join('')
   return `<div class="progress" dir="ltr">
     <small class="elapsed">۰:۰۰</small>
     <div class="seek">
@@ -234,7 +312,7 @@ function progress(){
       </svg>
       <input type="range" min="0" max="1000" value="0" dir="ltr" aria-label="زمان پخش">
     </div>
-    <small>${clock(dur[current])}</small>
+    <small>${clock(tracks[current].duration)}</small>
   </div>`
 }
 function mode(key){
@@ -255,27 +333,27 @@ function syncPlayback(){
 function player(){
  const focused=document.activeElement,key=focused.dataset.a,parent=focused.closest('#mini,#large,.stage')
  const lyricsOpen=$('#large details')?.open
- document.body.style.setProperty('--ink',inks[current])
+ document.body.style.setProperty('--ink',tracks[current].ink)
  document.body.classList.toggle('spinning',!audio.paused&&!audio.error)
  stage()
  $('#mini').innerHTML=`<div class="now">
-    <button class="track" data-a="full" aria-label="پخش‌کنندهٔ کامل، ${titles[current]} از ${cats[current]}">${art(current)}${info(current)}</button>
+    <button class="track" data-a="full" aria-label="پخش‌کنندهٔ کامل، ${tracks[current].title} از ${tracks[current].cat}">${art(current)}${info(current)}</button>
     ${like(current)}</div>
     <div class="center"><div class="transport">${mode('repeat')}${controls()}${mode('shuffle')}</div>${progress()}</div>
     <div class="extra">${btn('queue','list-music','صف پخش')}${btn('mute',audio.muted||!audio.volume?'volume-x':'volume-2','قطع یا وصل صدا')}
     <input dir="ltr" type="range" class="volume" aria-label="بلندی صدا" value="${audio.muted?0:Math.round(audio.volume*100)}">
     ${btn('full','maximize-2','باز کردن پخش‌کننده')}</div>`
  if($('#large'))$('#large').innerHTML=`<div class="bigArt">${art(current)}</div><div class="details">
-    <div class="large-title">${like(current)}<div><h2>${titles[current]}</h2>${cats[current]}</div>${btn('add:'+current,'circle-plus','افزودن')}</div>
+    <div class="large-title">${like(current)}<div><h2>${tracks[current].title}</h2>${tracks[current].cat}</div>${btn('add:'+current,'circle-plus','افزودن')}</div>
     ${progress()}<div class="transport">${mode('repeat')}${controls()}${mode('shuffle')}</div>
     <div class="line">${btn('queue','list-music','صف پخش')}${btn('share','share-2','اشتراک')}</div>
-    <details ${lyricsOpen?'open':''}><summary>متن میو</summary>${lyrics[current]}</details></div>`
+    <details ${lyricsOpen?'open':''}><summary>متن میو</summary>${tracks[current].verse}</details></div>`
  syncPlayback()
  tick()
  if(key&&parent)parent.querySelector('[data-a="'+key+'"]')?.focus({preventScroll:true})
 }
 function tick(){
- const duration=Number.isFinite(audio.duration)?audio.duration:dur[current]
+ const duration=Number.isFinite(audio.duration)?audio.duration:tracks[current].duration
  const t=audio.currentTime/duration||0
  document.querySelectorAll('.progress').forEach(el=>{
    const input=el.querySelector('input')
@@ -352,7 +430,7 @@ async function share(hash){
 let url=location.href.split('#')[0]+'#'+hash
 try{if(navigator.share)await navigator.share({title:'Miora',url});else{await navigator.clipboard.writeText(url);toast('لینک کپی شد')}}catch(e){if(e.name!=='AbortError')prompt('لینک میورا',url)}
 }
-function pick(){sheet('<h2>انتخاب میوها</h2>'+all.map(i=>option('select:'+i,state.lists[editing].ids.includes(i)?'check':'plus',titles[i])).join('')+'<button class="pill" data-a="close">تمام</button>')}
+function pick(){sheet('<h2>انتخاب میوها</h2>'+all.map(i=>option('select:'+i,state.lists[editing].ids.includes(i)?'check':'plus',tracks[i].title)).join('')+'<button class="pill" data-a="close">تمام</button>')}
 function setShelf(key){
  if(shelf===key)return
  shelf=key
@@ -372,13 +450,34 @@ if(!el||el.tagName==='A'){if(e.target===dlg&&e.clientY<dlg.getBoundingClientRect
 let [a,x]=el.dataset.a.split(':'),i=+x
 switch(a){
 case 'close':dlg.close();break
-case 'menu':sheet('<h2>میورا</h2>'+option('gold','crown','خرید اشتراک ویژه')+option('recent','history','تازه شنیدی')+option('about','info','دربارهٔ میورا'));break
-case 'about':sheet(`<h2>دربارهٔ میورا</h2><p>۹ قطعه از میوهای واقعی، با اسم‌ها، تصویرها و شعرهای خیالی. هر قطعه از پنج صدای تنظیم‌شده از نظر بلندی ساخته شده. استفاده غیرتجاری است.</p><p dir="ltr"><a href="https://doi.org/10.5281/zenodo.4008297">CatMeows v1.0.2</a> · L. A. Ludovico, S. Ntalampiras, G. Presti, S. Cannas, M. Battini, S. Mattiello (2020) · <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a> · <a href="tracks.txt">Tracks</a> · <a href="OFL.txt">Vazirmatn</a> · <a href="icons-license.txt">Lucide</a></p>`);break
-case 'buy':sheet('<div class="refusal">'+art(9)+'<h2>کت‌بوی گفت نه!</h2><p>متأسفانه فعلاً کت‌بوی مورد نظر راضی نیست که فایلش پخش بشه.</p><button class="pill" data-a="home">برگشت به خانه</button></div>');break
+case 'menu':sheet('<h2>میورا</h2>'+option('gold','crown','خرید اشتراک ویژه')+themeSwitch()+option('recent','history','تازه شنیدی')+option('about','info','دربارهٔ میورا'));break
+case 'theme':{
+ const festive=root.classList.toggle('christmas')
+ el.setAttribute('aria-checked',festive)
+ applyTheme()
+ try{localStorage.setItem('miora.theme',festive?'christmas':'classic')}catch{toast('تنظیم تم در مرورگر ذخیره نشد')}
+ break
+}
+case 'about':
+  sheet(`<h2>دربارهٔ میورا</h2>
+    <p>میورا ${fa(tracks.length)} قطعه از صدای واقعی گربه‌ها داره. اسم‌ها، تصویرها و متن میوها خیالی‌ان. این مجموعه برای استفادهٔ غیرتجاریه.</p>
+    <p>برای میوهای جدید، بخش‌هایی از ضبط‌ها رو برش زدیم و بلندی صدا رو تنظیم کردیم. <a href="tracks.txt">فهرست کامل منابع و برش‌ها</a></p>
+    <p dir="ltr"><a href="https://doi.org/10.5281/zenodo.4008297">CatMeows v1.0.2</a> · L. A. Ludovico, S. Ntalampiras, G. Presti, S. Cannas, M. Battini, S. Mattiello (2020) · <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a></p>
+    <p dir="ltr">Freesound · <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a><br>
+      <a href="https://freesound.org/people/Luke100000/sounds/476918/">Luke100000</a> ·
+      <a href="https://freesound.org/people/Kinoton/sounds/584895/">Kinoton</a> ·
+      <a href="https://freesound.org/people/mcroce/sounds/234333/">mcroce</a> ·
+      <a href="https://freesound.org/people/KVV_Audio/sounds/728095/">KVV_Audio</a> ·
+      <a href="https://freesound.org/people/dreamstobecome/sounds/424357/">dreamstobecome</a></p>
+    <p dir="ltr"><a href="https://www.flickr.com/photos/77682540@N00/3392069087/">Chirping Holly</a> · Ali T · <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a> (edited audio)<br>
+      <a href="https://commons.wikimedia.org/wiki/File:Meow_of_a_pleading_cat.oga">Meow of a pleading cat</a> · Heismark · Public domain</p>
+    <p dir="ltr"><a href="OFL.txt">Vazirmatn</a> · <a href="icons-license.txt">Lucide</a></p>`)
+  break
+case 'buy':sheet('<div class="refusal">'+catboyArt+'<h2>کت‌بوی گفت نه!</h2><p>متأسفانه فعلاً کت‌بوی مورد نظر راضی نیست که فایلش پخش بشه.</p><button class="pill" data-a="home">برگشت به خانه</button></div>');break
 case 'filter':
   setShelf(x);break
 case 'lyrics':
-  sheet('<h2>متن میو</h2><p class="verse">'+lyrics[current]+'</p>');break
+  sheet('<h2>متن میو</h2><p class="verse">'+tracks[current].verse+'</p>');break
 case 'browse':
   queue=all;play(i);break
 case 'random':
@@ -420,7 +519,7 @@ document.oninput=e=>{
  if(t.type==='range'){
    const ratio=t.value/1000
    if(!audio.src)audio.src=current+'.wav'
-   audio.currentTime=(audio.duration||dur[current])*ratio
+   audio.currentTime=(audio.duration||tracks[current].duration)*ratio
    tick()
  }
  if(t.type==='search'){ $('.results').innerHTML=find(t.value);syncPlayback() }
@@ -429,17 +528,21 @@ document.querySelector('.skip').onclick=e=>{e.preventDefault();main.focus()}
 function route(){dlg.close();scrollTo(0,0);let hash=location.hash.slice(1)
 if(hash.startsWith('mix-')){
 try{let {name,ids}=JSON.parse(decodeURIComponent(hash.slice(4)))
-if(typeof name==='string'&&name.length<=35&&Array.isArray(ids)&&ids.length<=9&&ids.every(i=>all.includes(i))){
+if(typeof name==='string'&&name.length<=35&&Array.isArray(ids)&&ids.length<=all.length&&ids.every(i=>all.includes(i))){
 let index=state.lists.findIndex(l=>l.name===name&&l.ids.join()===ids.join())
 if(index<0){index=state.lists.push({name,ids:[...new Set(ids)]})-1;save()}
 history.replaceState(null,'','#list-'+index)
 }}catch{}}
 render()
-if(/^song-[0-8]$/.test(hash)){audio.pause();current=+hash.slice(-1);queue=all;audio.src=current+'.wav';player()}}
-window.onhashchange=()=>transition(route)
-route();player()
-for(const [name,cls] of [['midnight','mochi'],['portraits','portraits']]){
- const image=new Image()
- image.onerror=()=>document.body.classList.add('missing-'+cls)
- image.src=name+'.webp'
+const song=/^song-(\d+)$/.exec(hash)
+if(song&&all.includes(Number(song[1]))){
+ audio.pause()
+ current=Number(song[1])
+ queue=all
+ audio.src=current+'.wav'
+ player()
 }
+}
+window.onhashchange=()=>transition(route)
+applyTheme()
+route();player()

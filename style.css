@@ -33,6 +33,7 @@ p{color:#d3e1f9;line-height:1.9;margin:0 0 20px}
 .pill{padding:11px 25px;min-height:46px}
 .pill svg{width:18px;height:18px}
 .art{display:block;aspect-ratio:1;width:100%;flex:none;background:#1c345d url(portraits.webp) no-repeat;background-size:308% 308%;border-radius:14px}
+.portraits-2{background-image:url(portraits-2.webp);background-size:308% 205.333%}
 .mochi{background-image:url(midnight.webp);background-size:300% 100%;background-position:5% center}
 .info{text-align:right;display:grid;gap:1px;min-width:0}
 .info b{font-size:1rem;font-weight:720;white-space:nowrap}
@@ -232,7 +233,7 @@ dialog:has(#large) .bar{display:none}
 body:has(dialog[open]){overflow:hidden}
 .premium{border:1px solid #ffffff1a;background:radial-gradient(ellipse at top,#63463166,#0f1729 70%);border-radius:36px}
 .premium .art{border:none;width:192px}
-.missing-mochi .mochi,.missing-portraits .art:not(.mochi){background:#142741 url(logo.svg) center/65% auto no-repeat!important}
+.missing-mochi .mochi,.missing-portraits .portraits,.missing-portraits-2 .portraits-2{background:#142741 url(logo.svg) center/65% auto no-repeat!important}
 .waiting .play svg{animation:pulse .4s alternate infinite}
 @media(hover:hover){
  button:not(:disabled):hover,a:hover,.extras button:hover,.transport>button:hover,.album button:last-child:hover{color:var(--lime)}

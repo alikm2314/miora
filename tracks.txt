@@ -7,3 +7,45 @@
 6 ['dataset/F_WHO01_MC_FI_SIM01_102.wav', 'dataset/F_SPI01_EU_MN_NAI01_101.wav', 'dataset/F_SPI01_EU_MN_NAI01_202.wav', 'dataset/F_IND01_EU_FN_ELI01_302.wav', 'dataset/F_MIN01_EU_FN_BEN01_102.wav']
 7 ['dataset/B_CAN01_EU_FN_GIA01_102.wav', 'dataset/B_MIN01_EU_FN_BEN01_101.wav', 'dataset/B_IND01_EU_FN_ELI01_202.wav', 'dataset/B_WHO01_MC_FI_SIM01_302.wav', 'dataset/B_WHO01_MC_FI_SIM01_103.wav']
 8 ['dataset/I_BLE01_EU_FN_DEL01_301.wav', 'dataset/I_SPI01_EU_MN_NAI01_302.wav', 'dataset/I_BLE01_EU_FN_DEL01_401.wav', 'dataset/I_SPI01_EU_MN_NAI01_205.wav', 'dataset/I_MIN01_EU_FN_BEN01_103.wav']
+
+0–8 use CatMeows v1.0.2 by L. A. Ludovico, S. Ntalampiras, G. Presti,
+S. Cannas, M. Battini and S. Mattiello (2020). Five recordings per track,
+level adjusted and joined with short pauses.
+https://doi.org/10.5281/zenodo.4008297
+CC BY-NC 4.0 — https://creativecommons.org/licenses/by-nc/4.0/
+
+9–14 use the recordings below. Times are in seconds in each source.
+Edits include trims, short fades, level adjustment and conversion to
+16 kHz mono PCM. Freesound clips use the HQ previews under CC0 1.0.
+https://creativecommons.org/publicdomain/zero/1.0/
+
+9.wav — بغلم کن
+Kitten meows · Luke100000 · CC0 · 28.63–39.99
+https://freesound.org/people/Luke100000/sounds/476918/
+
+10.wav — الو، میو؟
+Cat Meows 7x · Kinoton · CC0 · 0–13.575
+https://freesound.org/people/Kinoton/sounds/584895/
+
+11.wav — جیک یا میو؟
+Chirping Holly · Ali T · CC BY 2.0 · 0.31–1.08 and 1.54–2.38
+https://www.flickr.com/photos/77682540@N00/3392069087/
+https://commons.wikimedia.org/wiki/File:Cat_making_noises_at_the_birds_outside.webm
+https://creativecommons.org/licenses/by/2.0/
+Cat Meow and Purr · mcroce · CC0 · 2.08–8.52
+https://freesound.org/people/mcroce/sounds/234333/
+Extracted audio from the video, reduced background noise, filtered and
+limited both recordings, then joined the excerpts with short pauses.
+
+12.wav — جعبه مال منه!
+ANMLCat_Domestic Cat Meows 01_KVV AUDIO_FREE · KVV_Audio · CC0 · 0–4.281
+https://freesound.org/people/KVV_Audio/sounds/728095/
+
+13.wav — بریم حیاط؟
+Meow of a pleading cat · Heismark · Public domain · 0.02–8.23
+https://commons.wikimedia.org/wiki/File:Meow_of_a_pleading_cat.oga
+
+14.wav — پنج دقیقه دیگه
+felicia.m4a · dreamstobecome · CC0 · 14.15–21.53
+https://freesound.org/people/dreamstobecome/sounds/424357/
+High-pass filter and peak limiting.
