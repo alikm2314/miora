@@ -23,7 +23,7 @@
 .christmas nav a[aria-current],.christmas .caption p{color:var(--lime)}
 .christmas nav a[aria-current]{font-weight:800}
 .christmas :is(p,input::placeholder){color:#d3e2df}
-.christmas .brand img{filter:hue-rotate(-32deg) saturate(1.25) brightness(1.08)}
+.christmas .brand img{height:auto;transform:translateY(-13%)}
 .christmas .brand{text-shadow:0 2px 6px #001316}
 .christmas .menu svg{filter:drop-shadow(0 1px 3px #001316)}
 .christmas .caption h1{letter-spacing:normal}
@@ -60,17 +60,25 @@
 }
 .winter-scene::before{left:0}
 .winter-scene::after{right:0;background-position:right center}
-.winter-scene i{display:none}
+.snowfall,[data-a=snow]{display:none}
 @media(prefers-reduced-motion:no-preference){
-  .spinning .winter-scene i{
-    display:block;position:absolute;z-index:1;width:3px;height:3px;
-    background:white;border-radius:50%;animation:flurry 6.5s linear infinite
+  .christmas [data-a=snow]{display:flex}
+  .christmas .snowfall:not([hidden]){
+    display:block;position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:3
   }
-  .winter-scene i:nth-child(3n){width:2px;height:2px;animation-duration:8s}
+  .snowfall i{
+    position:absolute;top:-8px;width:var(--size);height:var(--size);
+    background:white;border-radius:50%;animation:flurry linear infinite
+  }
+  .snowfall i:nth-child(5n+1){filter:blur(.8px)}
+  @media(max-width:700px){
+    .snowfall i:nth-child(n+43){display:none}
+  }
   @keyframes flurry{
-    from{transform:translate(-8px,-30px);opacity:0}
-    28%,70%{opacity:.55}
-    to{transform:translate(20px,125px);opacity:0}
+    0%{transform:translate(0,0);opacity:0}
+    12%,78%{opacity:.72}
+    50%{transform:translate(calc(var(--drift) + 15px),51vh)}
+    100%{transform:translate(var(--drift),102vh);opacity:0}
   }
 }
 

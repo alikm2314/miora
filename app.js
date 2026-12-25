@@ -61,8 +61,31 @@ const fa=n=>n.toLocaleString('fa-IR')
 const icon=n=>'<i data-lucide="'+n+'"></i>', btn=(a,n,label,c='')=>'<button class="'+c+'" data-a="'+a+'" aria-label="'+label+'">'+icon(n)+'</button>'
 const draw=()=>lucide.createIcons({attrs:{'aria-hidden':'true','stroke-width':1.85}})
 const root=document.documentElement
+function syncSnow(){
+ const snow=$('.snowfall')
+ snow.hidden=!root.classList.contains('christmas')||reduced.matches||state.snow===false
+ if(snow.hidden||snow.childElementCount)return
+ // Stagger the flakes across the viewport from the first frame.
+ const flakes=document.createDocumentFragment()
+ for(let i=0;i<96;i++){
+   const flake=document.createElement('i')
+   const size=i%5===0?5:i%3===0?2:3
+   const seconds=20-2.4*size+Math.random()*5
+   flake.style.left=Math.random()*100+'%'
+   flake.style.setProperty('--size',size+'px')
+   flake.style.setProperty('--drift',(Math.random()-.5)*140+'px')
+   flake.style.animationDuration=seconds+'s'
+   flake.style.animationDelay=-Math.random()*seconds+'s'
+   flakes.append(flake)
+ }
+ snow.append(flakes)
+}
 function applyTheme(){
  const festive=root.classList.contains('christmas')
+ const logo=festive?'logo-christmas.svg':'logo.svg'
+ $('.brand img').src=logo
+ $('link[rel=icon]').href=logo
+ syncSnow()
  $('meta[name="theme-color"]').content=getComputedStyle(root).getPropertyValue('--night').trim()
  // Cover failures are scoped to one theme. Try the original art before the logo.
  for(const [name,cls] of [['midnight','mochi'],['portraits','portraits'],['portraits-2','portraits-2']]){
@@ -85,8 +108,12 @@ function applyTheme(){
 function themeSwitch(){
  const checked=root.classList.contains('christmas')
  return `<button class="option" data-a="theme" role="switch" aria-checked="${checked}">
-  <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h20M12 2v20m8-6-4-4 4-4M4 8l4 4-4 4M16 4l-4 4-4-4m0 16 4-4 4 4"/></svg>
+  <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 6 9h3l-5 5h4l-5 5h18l-5-5h4l-5-5h3ZM12 19v3"/></svg>
   تم کریسمس<span class="switch-track" aria-hidden="true"></span>
+ </button>
+ <button class="option" data-a="snow" role="switch" aria-checked="${state.snow!==false}">
+  <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h20M12 2v20m8-6-4-4 4-4M4 8l4 4-4 4M16 4l-4 4-4-4m0 16 4-4 4 4"/></svg>
+  بارش برف<span class="switch-track" aria-hidden="true"></span>
  </button>`
 }
 const digits="۰۱۲۳۴۵۶۷۸۹"
@@ -153,14 +180,13 @@ function direct(){
 addEventListener('scroll',()=>{scored();updateDock()},{passive:true})
 addEventListener('resize',()=>{direct();updateDock()})
 reduced.addEventListener('change',direct)
+reduced.addEventListener('change',syncSnow)
 function stage(){
  const panel=$('.stage')
  if(!panel)return
  if(panel.dataset.song!==String(current)){
    panel.dataset.song=current
-   panel.innerHTML=`<div class="winter-scene" aria-hidden="true">
-     ${Array.from({length:22},(_,n)=>`<i style="left:${(n*37+3)%100}%;top:${(n*23+1)%78}%;animation-delay:-${n*.81}s"></i>`).join('')}
-   </div>
+   panel.innerHTML=`<div class="winter-scene" aria-hidden="true"></div>
    <div class="records" dir="ltr">
      <div class="vinyl" aria-hidden="true"><div class="label">${art(current)}</div></div>
      <button class="jacket" data-a="full" aria-label="باز کردن پخش‌کنندهٔ ${tracks[current].title}">${art(current)}</button>
@@ -451,6 +477,12 @@ let [a,x]=el.dataset.a.split(':'),i=+x
 switch(a){
 case 'close':dlg.close();break
 case 'menu':sheet('<h2>میورا</h2>'+option('gold','crown','خرید اشتراک ویژه')+themeSwitch()+option('recent','history','تازه شنیدی')+option('about','info','دربارهٔ میورا'));break
+case 'snow':
+ state.snow=state.snow===false
+ el.setAttribute('aria-checked',state.snow)
+ syncSnow()
+ save()
+ break
 case 'theme':{
  const festive=root.classList.toggle('christmas')
  el.setAttribute('aria-checked',festive)
