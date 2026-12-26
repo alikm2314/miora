@@ -59,7 +59,7 @@ const all=tracks.map((_,i)=>i)
 const art=i=>tracks[i].art
 const fa=n=>n.toLocaleString('fa-IR')
 const icon=n=>'<i data-lucide="'+n+'"></i>', btn=(a,n,label,c='')=>'<button class="'+c+'" data-a="'+a+'" aria-label="'+label+'">'+icon(n)+'</button>'
-const draw=()=>lucide.createIcons({attrs:{'aria-hidden':'true','stroke-width':1.85}})
+const draw=()=>lucide.createIcons({attrs:{'aria-hidden':'true','stroke-width':1.75}})
 const root=document.documentElement
 function syncSnow(){
  const snow=$('.snowfall')
@@ -67,7 +67,7 @@ function syncSnow(){
  if(snow.hidden||snow.childElementCount)return
  // Stagger the flakes across the viewport from the first frame.
  const flakes=document.createDocumentFragment()
- for(let i=0;i<96;i++){
+ for(let i=0;i<72;i++){
    const flake=document.createElement('i')
    const size=i%5===0?5:i%3===0?2:3
    const seconds=20-2.4*size+Math.random()*5
@@ -108,11 +108,11 @@ function applyTheme(){
 function themeSwitch(){
  const checked=root.classList.contains('christmas')
  return `<button class="option" data-a="theme" role="switch" aria-checked="${checked}">
-  <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 6 9h3l-5 5h4l-5 5h18l-5-5h4l-5-5h3ZM12 19v3"/></svg>
+  <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 6 9h3l-5 5h4l-5 5h18l-5-5h4l-5-5h3ZM12 19v3"/></svg>
   تم کریسمس<span class="switch-track" aria-hidden="true"></span>
  </button>
  <button class="option" data-a="snow" role="switch" aria-checked="${state.snow!==false}">
-  <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h20M12 2v20m8-6-4-4 4-4M4 8l4 4-4 4M16 4l-4 4-4-4m0 16 4-4 4 4"/></svg>
+  <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h20M12 2v20m8-6-4-4 4-4M4 8l4 4-4 4M16 4l-4 4-4-4m0 16 4-4 4 4"/></svg>
   بارش برف<span class="switch-track" aria-hidden="true"></span>
  </button>`
 }
@@ -145,7 +145,7 @@ function home(){
 function fillShelf(){
   if(!$('.songs'))return
   const ids=shelfTracks()
-  $('.songs').innerHTML=ids.length?cards(ids):'<p class="empty">یه میو پخش کن تا اینجا پیداش کنی.</p>'
+  $('.songs').innerHTML=ids.length?cards(ids):'<p class="empty">میوهایی که می‌شنوی اینجا می‌مونن</p>'
   $('.collection-title [data-a="random"]').disabled=!ids.length
   document.querySelectorAll('[data-a^="filter:"]').forEach(el=>el.setAttribute('aria-pressed',el.dataset.a==='filter:'+shelf))
   $('.filters').style.setProperty('--index',['all','popular','recent'].indexOf(shelf))
@@ -201,7 +201,7 @@ function stage(){
    </div>`
    bindSwipe($('.records'))
    direct()
-   if(!reduced.matches)panel.querySelector('.jacket').animate([{opacity:.72,transform:'translateX(-12px)'},{opacity:1,transform:'translateX(0)'}],{duration:290,easing:'ease-out'})
+   if(!reduced.matches)panel.querySelector('.jacket').animate([{opacity:.72,transform:'translateX(-8px)'},{opacity:1,transform:'translateX(0)'}],{duration:240,easing:'cubic-bezier(.22,1,.36,1)'})
  }
  panel.querySelector('.transport').innerHTML=mode('repeat')+controls()+mode('shuffle')
 }
@@ -227,12 +227,12 @@ function actionSheet(i){
 function playlistView(l,i){
  return `<a href="#list-${i}" class="playlist"><span class="mosaic">
   ${l.ids.length?l.ids.slice(0,4).map(art).join(''):icon('music-2')}</span>
-  <span class="info"><b>${esc(l.name)}</b><small>${fa(l.ids.length)} میو</small></span>${icon('chevron-left')}</a>`
+  <span class="info"><b><bdi>${esc(l.name)}</bdi></b><small>${fa(l.ids.length)} میو</small></span>${icon('chevron-left')}</a>`
 }
 function library(){
  return '<div class="heading"><h1>کتابخانه</h1><button class="pill" data-a="create">'+icon('plus')+'پلی‌لیست جدید</button></div>'+
   '<section class="playlists">'+state.lists.map(playlistView).join('')+'</section>'+
-  '<h2>دوست‌داشتنی‌ها</h2>'+ (state.likes.length?rows(state.likes):blank('heart','هنوز میویی رو لایک نکردی.','با زدن قلب کنار هر میو، اینجا ذخیره‌اش کن.'))
+  '<h2>دوست‌داشتنی‌ها</h2>'+ (state.likes.length?rows(state.likes):blank('heart','هنوز میویی اینجا نیست','قلب کنار هر میو رو بزن تا اینجا ذخیره بشه'))
 }
 function blank(symbol,title,copy){
  return '<div class="empty">'+icon(symbol)+'<b>'+title+'</b><p>'+copy+'</p><a href="#">شنیدن میوها</a></div>'
@@ -240,10 +240,10 @@ function blank(symbol,title,copy){
 function normal(s){return s.replace(/[َُِ\s‌]/g,'').replace(/ي/g,'ی').replace(/ك/g,'ک')}
 function find(query){
  const found=all.filter(i=>normal(tracks[i].title+tracks[i].cat).includes(normal(query)))
- return found.length?rows(found):blank('search','میویی پیدا نشد.','اسم گربه یا میو رو کوتاه‌تر بنویس.')
+ return found.length?rows(found):blank('search','میویی پیدا نشد','بخشی از اسم گربه یا میو رو بنویس')
 }
 function showQueue(){
- sheet('<h2>صف پخش</h2><div class="queue">'+(queue.length?rows(queue):blank('list-music','صف پخش خالیه.','یک میو انتخاب کن.'))+'</div>')
+ sheet('<h2>صف پخش</h2><div class="queue">'+(queue.length?rows(queue):blank('list-music','صف پخش خالیه','یه میو انتخاب کن'))+'</div>')
  syncPlayback()
 }
 
@@ -276,8 +276,8 @@ function premium(){
     <a class="back" href="#">${icon('arrow-right')} برگشت به خانه</a>
     ${catboyArt}
     <h1>میورای ویژه</h1>
-    <p>فقط یک میو، اون هم از خودِ کت‌بوی!</p>
-    <strong>${fa(100000000)} <span>تومان</span></strong>
+    <p>فقط یک میو، اون هم از خودِ کت‌بوی</p>
+    <strong><bdi dir="ltr">${fa(100000000)}</bdi> <span>تومان</span></strong>
     <button class="pill" data-a="buy">${icon('crown')} خرید اشتراک</button>
   </article>`
 }
@@ -302,16 +302,16 @@ function save(){try{localStorage.miora=JSON.stringify(state)}catch{toast('ذخی
 function toast(s){const el=$('output');(dlg.open?dlg:document.body).append(el);el.textContent=s;clearTimeout(timer);timer=setTimeout(()=>el.textContent='',3000)}
 function info(i){return '<span class="info"><b>'+tracks[i].title+'</b><small>'+tracks[i].cat+'</small></span>'}
 function like(i){return btn('like:'+i,'heart','پسندیدن '+tracks[i].title,state.likes.includes(i)?'liked':'')}
-function rows(ids){return ids.map(i=>`<div class="row" data-id="${i}"><button class="track" data-a="track:${i}"><span class="thumb">${art(i)}<span class="eq" aria-hidden="true"><i></i><i></i><i></i></span></span>${info(i)}</button><small>${clock(tracks[i].duration)}</small>${like(i)}${btn('add:'+i,'circle-plus','افزودن به پلی‌لیست')}${editing<0?'':btn('remove:'+i,'minus','حذف از فهرست')}</div>`).join('')||'<p>هنوز میویی اینجا نیست.</p>'}
+function rows(ids){return ids.map(i=>`<div class="row" data-id="${i}"><button class="track" data-a="track:${i}"><span class="thumb">${art(i)}<span class="eq" aria-hidden="true"><i></i><i></i><i></i></span></span>${info(i)}</button><small>${clock(tracks[i].duration)}</small>${like(i)}${btn('add:'+i,'circle-plus','افزودن به پلی‌لیست')}${editing<0?'':btn('remove:'+i,'minus','حذف از فهرست')}</div>`).join('')||'<p>هنوز میویی اینجا نیست</p>'}
 function render(){
 let page=location.hash.slice(1),html='',lib=page==='library'||page.startsWith('list-')
 editing=-1
 navigation(lib?'library':page.startsWith('song-')?'':page)
-if(page==='search')html='<h1>جستجو</h1><div class="searchbox">'+icon('search')+'<input type="search" name="query" autocomplete="off" placeholder="اسم میو یا گربه…" aria-label="جستجو"></div><section class="results">'+rows(all)+'</section>'
+if(page==='search')html='<h1>جستجو</h1><div class="searchbox">'+icon('search')+'<input type="search" name="query" dir="auto" autocomplete="off" placeholder="اسم گربه یا میو" aria-label="جستجو"></div><section class="results">'+rows(all)+'</section>'
 else if(page==='library')html=library()
 else if(page.startsWith('list-')&&state.lists[+page.slice(5)]){
 editing=+page.slice(5);let l=state.lists[editing]
-html='<h1>'+esc(l.name)+'</h1><button class="pill" data-a="pick">افزودن میو</button> <button class="pill" data-a="send">اشتراک فهرست</button>'+rows(l.ids)
+html='<h1><bdi>'+esc(l.name)+'</bdi></h1><button class="pill" data-a="pick">افزودن میو</button> <button class="pill" data-a="send">اشتراک فهرست</button>'+rows(l.ids)
 }else if(page==='recent')html='<h1>تازه شنیدی</h1>'+rows(state.recent)
 else html=page==='gold'?premium():home()
 main.innerHTML=html
@@ -443,13 +443,13 @@ function expand(){
  const artEl=$('#large .art')
  if(!reduced.matches&&before?.width){
    const after=artEl.getBoundingClientRect()
-   artEl.animate([{transformOrigin:'0 0',transform:'translate('+(before.left-after.left)+'px,'+(before.top-after.top)+'px) scale('+before.width/after.width+')'},{transformOrigin:'0 0',transform:'none'}],{duration:360,easing:'cubic-bezier(.2,.8,.2,1)'})
+   artEl.animate([{transformOrigin:'0 0',transform:'translate('+(before.left-after.left)+'px,'+(before.top-after.top)+'px) scale('+before.width/after.width+')'},{transformOrigin:'0 0',transform:'none'}],{duration:360,easing:'cubic-bezier(.22,1,.36,1)'})
  }
 }
 
 function sheet(content){if(dlg.querySelector('output'))document.body.append($('output'));dlg.scrollTop=0;dlg.setAttribute('aria-label',content.match(/<h2>([^<]+)/)?.[1]||'پخش‌کننده');dlg.innerHTML='<div class="bar"></div>'+btn('close','x','بستن','close')+content;dlg.showModal();draw()}
 dlg.addEventListener('close',()=>{if(!dlg.open){if(dlg.querySelector('output'))document.body.append($('output'));dlg.replaceChildren()}})
-function option(a,n,t){return '<button class="option" data-a="'+a+'">'+icon(n)+esc(t)+'</button>'}
+function option(a,n,t){return '<button class="option" data-a="'+a+'">'+icon(n)+'<bdi>'+esc(t)+'</bdi></button>'}
 function go(a){dlg.close();location.hash=a==='home'?'':a}
 function toggle(arr,i){if(arr.includes(i))arr.splice(arr.indexOf(i),1);else arr.unshift(i);save()}
 async function share(hash){
@@ -505,7 +505,7 @@ case 'about':
       <a href="https://commons.wikimedia.org/wiki/File:Meow_of_a_pleading_cat.oga">Meow of a pleading cat</a> · Heismark · Public domain</p>
     <p dir="ltr"><a href="OFL.txt">Vazirmatn</a> · <a href="icons-license.txt">Lucide</a></p>`)
   break
-case 'buy':sheet('<div class="refusal">'+catboyArt+'<h2>کت‌بوی گفت نه!</h2><p>متأسفانه فعلاً کت‌بوی مورد نظر راضی نیست که فایلش پخش بشه.</p><button class="pill" data-a="home">برگشت به خانه</button></div>');break
+case 'buy':sheet('<div class="refusal">'+catboyArt+'<h2>کت‌بوی گفت نه</h2><p>کت‌بوی فعلاً راضی نیست میوش پخش بشه</p><button class="pill" data-a="home">برگشت به خانه</button></div>');break
 case 'filter':
   setShelf(x);break
 case 'lyrics':
@@ -537,7 +537,7 @@ case 'like':if(el.closest('.option'))dlg.close();toggle(state.likes,i);document.
 case 'add':pending=i;sheet('<h2>افزودن به پلی‌لیست</h2>'+option('new','plus','پلی‌لیست جدید')+state.lists.map((l,j)=>option('put:'+j,l.ids.includes(i)?'check':'list-music',l.name)).join(''));break
 case 'put':{let ids=state.lists[i].ids;if(!ids.includes(pending))ids.push(pending);save();dlg.close();if(editing>=0||location.hash==='#library')render();toast('در پلی‌لیست ذخیره شد');break}
 case 'create':pending=null
-case 'new':sheet('<h2>ساخت پلی‌لیست</h2><form><input required name="title" autocomplete="off" maxlength="35" placeholder="اسم پلی‌لیست، مثلاً میوهای شب…" aria-label="اسم پلی‌لیست"><p>بعد از ساخت، لینک فهرست رو برای دوستات بفرست تا نسخهٔ خودشون رو ویرایش کنن و برگردونن.</p><button class="pill">ساختن</button></form>');break
+case 'new':sheet('<h2>ساخت پلی‌لیست</h2><form><input required name="title" dir="auto" autocomplete="off" maxlength="35" placeholder="اسم پلی‌لیست" aria-label="اسم پلی‌لیست"><p>دوستات با لینک پلی‌لیست می‌تونن نسخهٔ خودشون رو ویرایش کنن و برات بفرستن</p><button class="pill">ساختن</button></form>');break
 case 'remove':toggle(state.lists[editing].ids,i);render();break
 case 'pick':pick();break
 case 'select':toggle(state.lists[editing].ids,i);render();pick();break
